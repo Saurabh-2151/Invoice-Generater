@@ -108,6 +108,9 @@ class _InvoicePageState extends State<InvoicePage> {
   double get _sgst => _includeGst ? _subTotal * 0.09 : 0.0;
   double get _grandTotal => _subTotal + _cgst + _sgst;
 
+  bool _isProForma = false;
+  String get _docTitle => _isProForma ? 'Pro Forma Invoice' : 'Invoice';
+
   Future<Uint8List> _generatePdfBytes() async {
     // Load multiple font weights (Roboto supports 100–900) for manual weight control
     final f100 = await printing.PdfGoogleFonts.robotoThin();
@@ -244,7 +247,7 @@ class _InvoicePageState extends State<InvoicePage> {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
                       pw.Text(
-                        'INVOICE',
+                        _isProForma ? 'PRO FORMA INVOICE' : 'INVOICE',
                         style: pw.TextStyle(
                           fontSize: 26,
                           font: fontForWeight(900),
@@ -854,7 +857,7 @@ class _InvoicePageState extends State<InvoicePage> {
     final pa = _upiId.text.trim();
     final pn = Uri.encodeComponent(_accountName.text.trim());
     final am = _grandTotal.toStringAsFixed(2);
-    return 'upi://pay?pa=$pa&pn=$pn&am=$am&cu=INR&tn=${Uri.encodeComponent('Invoice ${_invoiceNo.text.trim()}')}';
+    return 'upi://pay?pa=$pa&pn=$pn&am=$am&cu=INR&tn=${Uri.encodeComponent('$_docTitle ${_invoiceNo.text.trim()}')}';
   }
 
   Future<void> _showAddItemDialog() async {
@@ -1725,6 +1728,27 @@ class _InvoicePageState extends State<InvoicePage> {
                         setState(() {});
                       },
                     ),
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        const Text(
+                          'Document Type:',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          label: const Text('Invoice'),
+                          selected: !_isProForma,
+                          onSelected: (v) => setState(() => _isProForma = false),
+                        ),
+                        const SizedBox(width: 8),
+                        ChoiceChip(
+                          label: const Text('Pro Forma Invoice'),
+                          selected: _isProForma,
+                          onSelected: (v) => setState(() => _isProForma = true),
+                        ),
+                      ],
+                    ),
                   ],
                 ),
               ],
@@ -1769,7 +1793,7 @@ class _InvoicePageState extends State<InvoicePage> {
                       children: [
                         const SizedBox(height: 8),
                         Text(
-                          'Invoice',
+                          _docTitle,
                           style: TextStyle(
                             color: Colors.deepPurple.shade700,
                             fontSize: 25,
